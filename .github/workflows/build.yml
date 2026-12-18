@@ -1,0 +1,37 @@
+name: Buat APK ILFLIX
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Ekstrak zip
+        run: unzip -o ILFLIX-tahap1.zip -d proyek
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.9"
+
+      - name: Buat APK
+        working-directory: proyek
+        run: gradle assembleRelease --no-daemon
+
+      - name: Namai APK
+        run: cp proyek/app/build/outputs/apk/release/*.apk ILFLIX.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ILFLIX-apk
+          path: ILFLIX.apk
